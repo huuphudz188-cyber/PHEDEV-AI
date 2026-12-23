@@ -1,0 +1,7 @@
+data/*
+!data/.gitkeep
+models/**/*.gguf
+__pycache__/
+.venv/
+.env
+*.egg-info/

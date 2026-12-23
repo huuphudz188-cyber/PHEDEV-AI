@@ -1,0 +1,52 @@
+                failures += 1
+
+            elapsed_ms = int((time.monotonic() - step_t0) * 1000)
+            steps.append({"step": number, "tool": tool, "observation": observation[:1500]})
+            emit({"type": "observation", "step": number, "tool": tool, "ok": ok,
+                  "elapsed_ms": elapsed_ms, "observation": observation[:1500]})
+            if failures >= 3:
+                status = "failed"
+                break
+            messages.append({"role": "user", "content": "Observation:\n" + observation[:6000]})
+
+        if proposals and status == "finished":
+            status = "awaiting_approval"
+        learning = self.evolver.record_run_outcome(
+            f"agent:{intent}",
+            task=task,
+            status=status,
+            verified=verified and bool(changed),
+            changed_files=changed,
+            steps=steps,
+            baseline_prompt=self.prompts.get("autonomous_agent"),
+            intent=intent,
+        )
+        output = {
+            "status": status, "intent": intent, "skills": skills, "answer": answer,
+            "changed_files": sorted(set(changed)), "proposals": proposals,
+            "verified": verified and bool(changed), "steps": steps,
+            "plan": plan, "lab": lab, "learning": learning,
+            "workspace": workspace_info,
+            "elapsed_ms": int((time.monotonic() - started) * 1000),
+        }
+        emit({"type": "done", "result": output})
+        return output
+
+    def approve(self, token: str) -> dict:
+        item = self.pending.get(token)
+        if not item:
+            raise ToolError("Unknown or already used proposal id")
+        workspace = Workspace(item["workspace"], self.backups)
+        if workspace.diff(item["path"], item["content"]) != item["diff"]:
+            raise ToolError("The file changed since the proposal; run the agent again")
+        backup = workspace.write(item["path"], item["content"])
+        del self.pending[token]
+        self.memory.audit("approve", str(workspace.path(item["path"])))
+        return {"written": item["path"], "backup": backup, "verified": False}
+
+    def reject(self, token: str) -> dict:
+        item = self.pending.pop(token, None)
+        if not item:
+            raise ToolError("Unknown or already used proposal id")
+        self.memory.audit("reject", item["path"])
+        return {"rejected": item["path"]}

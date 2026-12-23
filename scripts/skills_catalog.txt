@@ -1,0 +1,200 @@
+@Python Development
+python-packaging|pyproject,wheel,packaging python|declare metadata in pyproject;use an isolated build;install the wheel in a clean venv|data files missing from the wheel|import and run from outside the repo
+python-asyncio|asyncio,coroutine,await|find blocking calls in coroutines;use TaskGroup for siblings;set timeouts at boundaries|orphaned tasks swallow exceptions|run with PYTHONASYNCIODEBUG=1
+python-typing|type hints,mypy,pyright|type public signatures first;prefer Protocol for duck types;narrow Optional explicitly|Any silently disables checking|type checker passes without new ignores
+python-exceptions|python exception,traceback|read the deepest frame in project code;catch the narrowest type;chain with raise from|bare except hides KeyboardInterrupt|a test raises and asserts the exact type
+python-environments|venv,pip,dependency conflict|recreate a clean venv;pin direct dependencies;resolve conflicts from the resolver message|global site-packages leaking in|pip check reports no conflicts
+python-dataclasses|dataclass,pydantic model|use field factories for mutables;freeze value objects;validate at input edges|shared mutable defaults|construct twice and confirm no shared state
+@Rust Development
+rust-borrow-checker|borrow checker,lifetime,e0502,e0499|read both spans in the error;shorten the borrow scope;move ownership instead of cloning blindly|clone added only to silence errors|cargo check is clean
+rust-error-handling|rust result,thiserror,anyhow|define error types in libraries;add context in binaries;replace unwrap on external input|panic across FFI|test the Err branch
+rust-cargo|cargo,crate,workspace rust|inspect the feature graph;pin MSRV;commit Cargo.lock for binaries|default features pulling heavy deps|cargo tree -e features
+rust-async-tokio|tokio,async rust|spawn_blocking for CPU work;bound channels;handle cancellation in select|holding a std mutex across await|cargo test with a timeout
+rust-unsafe-review|unsafe rust,ffi rust|write the SAFETY invariant for each block;check aliasing and alignment;minimise unsafe surface|assuming input pointers are non-null|run Miri where supported
+rust-testing|cargo test,proptest|unit test beside code;integration tests under tests;add property tests for parsers|tests sharing global state|cargo test passes repeatedly
+@C and C++
+cpp-memory-safety|segfault,use after free,asan,memory leak|build with AddressSanitizer;express ownership with smart pointers;check every size computation|dangling string_view or iterator|sanitizer run is clean
+cpp-cmake|cmake,cmakelists,linker error|use target-based commands;read the first undefined symbol;separate debug and release builds|wrong link order or missing definition|configure from an empty build directory
+cpp-undefined-behavior|undefined behavior,ubsan|compile with warnings and UBSan;check signed overflow and aliasing;initialise all members|works in debug, breaks in release|UBSan reports nothing
+cpp-concurrency|std thread,mutex,data race,c++ thread|list shared state;use lock_guard and a fixed lock order;join every thread|condition wait without predicate|run under ThreadSanitizer
+cpp-binary-parsing|binary parser,endianness,struct parsing|check length before each read;decode bytes explicitly by endianness;reject trailing garbage if the format forbids it|casting a buffer to a struct|fuzz with truncated inputs
+c-embedded-strings|strcpy,buffer overflow,c string|track buffer capacity;use snprintf and check its return;validate terminators|off-by-one for the NUL byte|test maximum and maximum plus one
+@Java Development
+java-nullpointer|nullpointerexception,npe,java null|read the helpful NPE message;fix the producer of null;use Objects.requireNonNull at boundaries|catching NPE to continue|regression test with the null case
+java-concurrency|java thread,synchronized,executorservice,concurrenthashmap|prefer immutable messages;size pools deliberately;shut executors down|check-then-act on concurrent maps|stress test with many iterations
+java-equals-hashcode|equals,hashcode,string comparison java|override both together;use equals for strings;keep hash keys immutable|using == on objects|collection lookup test
+java-resources|try with resources,java io leak|wrap closeables in try-with-resources;set charset explicitly;bound reads|platform default charset|test with a failing stream
+java-build-gradle|gradle,java build,dependency java|run with --stacktrace;inspect dependencyInsight;align JDK and plugin versions|dynamic versions breaking builds|clean build from scratch
+java-collections-performance|java collections,arraylist,hashmap performance|choose by access pattern;presize large collections;avoid boxing in hot loops|linear contains inside loops|measure with a benchmark harness
+@Kotlin Development
+kotlin-null-safety|kotlin null,lateinit|replace !! with explicit handling;check platform types from Java;avoid lateinit for optional values|UninitializedPropertyAccessException|test the null path
+kotlin-coroutines|coroutine scope,kotlin flow,suspend|use structured scopes;switch dispatcher for blocking IO;rethrow CancellationException|GlobalScope leaks|runTest with virtual time
+kotlin-flow-state|stateflow,sharedflow|expose read-only flows;collect with lifecycle awareness;model state as immutable data|collecting in a dead lifecycle|test emissions in order
+kotlin-java-interop|kotlin interop,jvmstatic|annotate nullability on Java side;use JvmName and JvmOverloads deliberately;check SAM conversions|silent platform-type NPE|call from both languages
+kotlin-gradle-dsl|build.gradle.kts,kotlin dsl|centralise versions in a catalog;align Kotlin and compiler plugin versions;read the first failure|mixed Groovy and KTS syntax|gradle help succeeds
+@Android Development
+android-lifecycle|android lifecycle,configuration change,activity recreate|hold state in ViewModel;save small state in SavedStateHandle;release in matching callbacks|leaking an Activity in a singleton|rotate and kill the process
+android-anr|anr,main thread,ui freeze|pull the ANR trace;move disk and network off main;check lock waits from UI thread|runBlocking on main|StrictMode shows no violations
+android-gradle-build|android build failed,agp,aapt error|find the first error;match AGP, Gradle and JDK;check manifest merger output|cleaning repeatedly without reading logs|assembleDebug succeeds
+android-permissions|runtime permission,android permission|request at point of use;handle permanent denial;check behaviour per targetSdk|assuming a grant persists|test deny and revoke
+android-storage|scoped storage,mediastore|use app-specific dirs by default;use SAF for user files;persist URI grants|hardcoded /sdcard paths|test on minSdk and target
+android-compose|jetpack compose,recomposition|hoist state;keep composables side-effect free;use stable keys in lists|allocating state without remember|inspect recomposition counts
+android-logcat|logcat,android crash|filter by process;locate Caused by;deobfuscate with the mapping file|reading only the top frame|reproduce on the same build
+@Android NDK
+ndk-build-setup|ndk,externalnativebuild,abi|pin the NDK version;set abiFilters;check the .so is packaged|missing ABI on device|list lib folders inside the APK
+ndk-native-crash|tombstone,sigsegv,native crash|collect the tombstone;symbolise with ndk-stack;keep unstripped libraries|symbols from a different build|frames resolve to source lines
+ndk-hwasan|address sanitizer android,hwasan|enable sanitizer in debug;reproduce the flow;fix the first report|later reports are cascades|clean sanitizer run
+ndk-page-size|16 kb,page size,elf alignment|check ELF segment alignment;rebuild third-party libs;avoid hardcoded 4096|prebuilt libraries left unaligned|readelf -l shows the expected alignment
+ndk-cmake-android|android cmake,prefab|use the NDK toolchain file;declare minSdk as ANDROID_PLATFORM;link log and android as needed|host libraries leaking into cross build|build every ABI
+ndk-performance|simpleperf,native profiling|profile a release build;find hot symbols;batch JNI crossings|optimising unprofiled code|compare simpleperf reports
+@JNI
+jni-signatures|unsatisfiedlinkerror,jni signature,registernatives|compare Java declaration with native symbol;use extern C;verify with javap -s|obfuscation renaming native methods|library loads and method resolves
+jni-references|local reference,global reference,jni leak|delete local refs in loops;pair NewGlobalRef with delete;never cache local refs|reference table overflow|loop thousands of times
+jni-exceptions|exceptioncheck,jni exception|check after each call that can throw;return immediately;translate native errors to Java|calling JNI with a pending exception|run with CheckJNI
+jni-threading|attachcurrentthread,jnienv|cache JavaVM not JNIEnv;attach native threads;detach before exit|FindClass using system loader on native threads|callback from a new thread
+jni-arrays-strings|jbytearray,jstring,getstringutfchars|check null and length;release every acquired pointer;use region copies for small data|modified UTF-8 differs from UTF-8|test non-BMP characters
+@PHP Development
+php-sql-injection|sql injection,pdo,prepared statement|bind all values;allow-list identifiers;disable emulated prepares where possible|concatenating ORDER BY input|submit quote payloads in a test env
+php-sessions|php session,login php,csrf|regenerate id on login;set cookie flags;verify a CSRF token|session fixation|replay an old session id
+php-errors|php fatal,white screen|read the server error log;disable display_errors in production;fix the first fatal|suppression operator hiding causes|request returns 200 with a clean log
+php-uploads|file upload php,upload security|check size and real type;generate server file names;store outside web root|trusting the client MIME type|upload a script file and confirm rejection
+php-transactions|php transaction,race condition payment|use a transaction with row locks;make operations idempotent;store money as integers|double spend on concurrent requests|fire parallel requests
+@JavaScript
+js-async|promise,unhandled rejection,async javascript|await or return every promise;use allSettled where partial failure is fine;add abort signals|forEach with async callbacks|rejection test
+js-scope-this|this binding,closure|use arrows for callbacks;bind methods passed around;prefer const|stale closures in handlers|test the callback detached
+js-dom-security|xss,innerhtml|use textContent by default;escape before templating;set a CSP|trusting URL fragments|inject markup strings
+js-modules|esm,commonjs,cannot use import|check package type;use one module system;read the exports map|require of an ESM-only package|run with the target Node version
+js-event-loop|event loop,blocking javascript|find synchronous hot paths;chunk or use workers;stream large data|microtask starvation|measure event loop delay
+js-dates|date javascript,timezone|store UTC instants;format at the edge;test DST boundaries|parsing date-only strings as UTC unknowingly|tests in two time zones
+@TypeScript
+ts-strict-types|strict typescript,tsconfig|enable strict;replace any with unknown and narrow;type external data with validators|casting instead of validating|tsc --noEmit passes
+ts-generics|typescript generic|constrain type parameters;let inference work;avoid needless generics|unsafe defaults to any|type-level tests
+ts-discriminated-unions|discriminated union,exhaustive check|add a literal tag;switch exhaustively;use never for missed cases|optional fields modelling states|adding a variant breaks compile
+ts-module-resolution|cannot find module,moduleresolution|match tsconfig to runtime;check paths aliases exist at runtime;read --traceResolution|compile works but runtime fails|execute the built output
+ts-declaration-files|d.ts,type declarations|check for bundled types;augment minimally;publish types with the package|declarations drifting from JS|compile a consumer sample
+@React
+react-hooks|useeffect,react hook,stale state|list real dependencies;return cleanup;derive instead of syncing state|effects used for event logic|StrictMode double mount behaves
+react-rendering|rerender,react performance,memo|profile first;move state down;use stable keys|index keys on reorderable lists|profiler shows fewer commits
+react-forms|react form,controlled input|choose controlled or uncontrolled;validate on submit and server;disable double submit|switching controlledness|test keyboard submit
+react-data-fetching|react fetch,race condition react|abort stale requests;model loading and error;cache by key|late response overwriting newer|switch inputs quickly
+react-accessibility|aria,accessibility react|use semantic elements;label controls;manage focus in dialogs|clickable divs|keyboard-only walkthrough
+@Node.js
+node-streams|node stream,backpressure|use pipeline;handle error events;respect write return value|buffering whole files|process a file larger than memory budget
+node-express-errors|express,middleware error|add a final error handler;forward async errors;hide internals from clients|headers sent twice|force a thrown error
+node-env-config|process.env,dotenv|validate config at startup;keep secrets out of git;fail fast|string false treated as true|start with missing variable
+node-memory-leak|node heap,out of memory node|take heap snapshots;compare retained objects;bound caches|listeners added per request|memory plateaus under load
+node-npm-audit|npm audit,lockfile|commit the lockfile;use npm ci;assess reachability before upgrading|forced major upgrades|tests pass after update
+node-process-signals|graceful shutdown,sigterm|stop accepting connections;drain with a deadline;close pools|hanging keep-alive sockets|send SIGTERM during a request
+@SQL
+sql-query-plan|slow query,explain analyze,query plan|read the actual plan;find row estimate errors;index to match filter and sort|indexing without measuring|compare timing and plan
+sql-schema-design|database schema,normalization|identify entities and keys;add constraints;choose types deliberately|storing lists in one column|invalid rows are rejected
+sql-migrations|database migration,alter table|back up first;make changes reversible or expand-contract;batch large backfills|long table locks|run on a copy of data
+sql-transactions|isolation level,deadlock|keep transactions short;lock in a consistent order;retry serialization failures|network calls inside transactions|concurrent test
+sqlite-usage|sqlite,database is locked|use WAL for concurrency;set busy timeout;keep writes short|sharing a connection unsafely across threads|parallel writers succeed
+sql-injection-review|sql review,parameterized query|trace input to query strings;bind values;allow-list identifiers|ORM raw fragments|payload tests
+@API Development
+api-rest-design|rest api,endpoint design|name resources;use correct status codes;document error shape|200 responses carrying errors|contract tests
+api-pagination|pagination,cursor|use cursor on changing data;cap page size;return next token|offset skipping rows|insert while paging
+api-auth|api key,jwt,authentication|compare secrets in constant time;expire tokens;authorise per object|trusting client-supplied user ids|request another user's object
+api-rate-limit|rate limit,429|choose key and window;return Retry-After;bound memory|limits per process only in clusters|burst test
+api-openapi|openapi,swagger|generate from code or spec consistently;include error schemas;version breaking changes|docs drifting|validate the spec in CI
+api-streaming-sse|sse,server sent events,streaming api|frame events with blank lines;handle disconnects;send a terminal event|proxy buffering|client cancels mid-stream
+@Network Engineering
+net-dns|dns,name resolution|query the authoritative server;check record type and TTL;compare resolvers|stale caches|dig from two networks
+net-tcp-debug|connection refused,tcp timeout,socket|distinguish refused from timeout;check listener and firewall;capture on your own host|assuming one recv returns one message|ss shows the listener
+net-tls|tls,certificate error|check chain, name and dates;fix the trust store;never disable verification|missing intermediate|openssl s_client verifies
+net-http-debug|http error,proxy,cors|inspect request and response headers;reproduce with curl;check preflight|fixing CORS on the client|browser and curl agree
+net-framing|framing,message boundary,length prefix|define length and limits;buffer partial reads;reset on violation|trusting the length field|split and merged packet tests
+net-udp|udp,datagram|handle loss and reorder;keep payload under MTU;authenticate messages|assuming delivery|inject drops
+@Reverse Engineering
+re-methodology|reverse engineering,reversing|confirm authorisation;start from strings and imports;keep a hypothesis log|treating decompiler names as truth|each claim cites an address or line
+re-file-formats|unknown file format,magic bytes|compare several samples;find lengths and offsets;write a parser that validates|overfitting one sample|parse unseen samples
+re-elf|elf,shared object,exported symbols|read headers and dynamic symbols;map JNI exports;note relocations|stripped symbol assumptions|readelf output matches claims
+re-obfuscation-reading|obfuscated,proguard,minified|anchor on framework calls;rename as evidence grows;use mapping files if owned|guessing intent from one method|call graph supports the name
+re-protocol-analysis|own protocol,protocol analysis|capture only your own traffic;label fields from code evidence;test against known vectors|guessing keys or algorithms|round-trip known samples
+@APK Analysis
+apk-structure|apk structure,aab|list entries;identify dex, resources and native libs;check split APKs|analysing only the base split|inventory matches the archive
+apk-signing|apk signature,apksigner,v2 signing|verify with apksigner;record certificate digest;note schemes present|trusting META-INF alone|apksigner verify output
+apk-dependencies|third party sdk,apk libraries|list packages and native libs;match known SDK prefixes;check versions when present|obfuscated SDKs missed|evidence per SDK
+apk-network-config|network security config,cleartext|read manifest flag and XML config;check trust anchors;note debug overrides|ignoring per-domain rules|resolved policy per domain
+apk-report|apk report,apk audit report|state scope and hash;rank findings by evidence;list what was not checked|heuristics reported as bugs|reader can reproduce each item
+@JADX
+jadx-cli|jadx,decompile apk|run with a fresh output dir;record the version;read the error summary|partial output treated as complete|count sources and errors
+jadx-failed-methods|jadx error,method not decompiled|read the fallback output;check smali for that method;do not invent the body|filling gaps by guesswork|claims match smali
+jadx-resources|jadx resources,strings.xml|map R ids to names;follow layouts to handlers;check raw assets|missing split resources|ids resolve
+jadx-navigation|find usages,cross reference|start from manifest components;follow callers;search string constants|reflection hiding edges|trace ends at an entry point
+jadx-kotlin-output|decompiled kotlin,metadata|recognise synthetic classes;follow coroutine state machines;use metadata names carefully|reading generated code as intent|behaviour confirmed in smali
+@Smali
+smali-registers|smali,register,dalvik|tell locals from parameters;track wide pairs;follow move-result|p0 is this in instance methods|assembler verifies
+smali-invoke-types|invoke-virtual,invoke-static|identify invoke kind;read the descriptor;map arguments to registers|interface versus virtual confusion|descriptor matches target
+smali-control-flow|smali if,goto,switch|label basic blocks;follow try-catch ranges;reconstruct conditions|inverted branch meaning|pseudocode covers all paths
+smali-fields-types|field descriptor,smali type|decode descriptors;distinguish static and instance;follow initialisers|array notation misread|matches decompiled view
+smali-own-patching|edit smali,rebuild own apk|patch only apps you own;keep register counts valid;rebuild and sign with your key|verifier errors on device|app starts and logs are clean
+@Manifest Analysis
+manifest-exported|exported component,android exported|list exported components;check permission guards;review intent input handling|implicit export via intent filter on old targets|adb launch on a test device
+manifest-deeplinks|deep link,intent filter,app links|list schemes and hosts;validate parameters;check autoVerify|trusting link parameters|send malformed links
+manifest-providers|content provider,fileprovider|check exported and grants;restrict FileProvider paths;parameterise queries|root-path in provider paths|query from another app
+manifest-sdk-levels|minsdk,targetsdk|read both levels;map behaviour changes;guard newer APIs|compile success assumed safe|run on minSdk
+manifest-flags|debuggable,allowbackup|check release build manifest;review backup rules;disable debug flags|inspecting the debug variant|merged manifest confirms
+@Debugging
+debug-reproduce|reproduce,intermittent,flaky|record exact inputs and versions;shrink the case;fix randomness seeds|changing code before reproducing|fails reliably before the fix
+debug-bisect|git bisect,regression|define a pass-fail script;bisect history;inspect the culprit diff|flaky test misleading bisect|revert proves cause
+debug-logs|log analysis,stack trace|find the first anomaly;correlate timestamps;add targeted context|fixing the last symptom|log shows corrected path
+debug-build-errors|build error,compile error,lỗi build|read the first error;check versions and environment;rebuild clean once|chasing cascading errors|clean build passes
+debug-race-conditions|race condition,deadlock debug|map shared state;capture thread dumps;add deterministic synchronisation|sleep used as a fix|repeat thousands of runs
+debug-root-cause|root cause,why does it fail|state hypotheses;design a test that could refute each;fix the cause|stopping at the trigger|regression test added
+@Performance Optimization
+perf-profiling|profiler,slow code,cpu usage|set a target metric;profile realistic load;optimise the top cost|micro-benchmarks unrepresentative|before and after numbers
+perf-memory|memory usage,allocation|measure peak and steady state;find large retainers;stream or bound|caches without eviction|peak under budget
+perf-latency|latency,p99|break down the request;parallelise independent IO;set timeouts|averages hiding tails|compare percentiles
+perf-caching|cache,caching strategy|define key and invalidation;bound size;measure hit rate|caching unvalidated or per-user data globally|stale-data test
+perf-llm-inference|tokens per second,llama.cpp performance,context size|measure load and generation separately;tune threads, batch and layers;reduce context if swapping|oversubscribing threads|same prompt and seed comparison
+perf-render|fps,frame time,jank|measure frame time not average FPS;move work off the render thread;avoid per-frame allocation|tying logic to frame rate|frame-time percentiles
+@Security Auditing
+sec-input-validation|input validation,untrusted input|list entry points;validate type, size and range;reject rather than repair|validation only in the client|malformed input tests
+sec-path-traversal|path traversal,zip slip|resolve then check containment;reject absolute and parent paths;handle symlinks|prefix string comparison|traversal test cases
+sec-command-injection|command injection,subprocess security|pass argument arrays;allow-list commands;avoid shells|leading dash arguments|metacharacter tests
+sec-secrets|secret leak,hardcoded key|scan for known patterns;move to environment or vault;rotate exposed keys|deleting from HEAD only|scanner is clean and key rotated
+sec-dependencies|vulnerable dependency,cve|inventory versions;check advisories;judge reachability|upgrading without tests|advisory no longer applies
+sec-threat-model|threat model,attack surface|draw data flows;mark trust boundaries;rank threats and mitigations|ignoring local attackers|each threat has an owner
+sec-llm-agents|prompt injection,agent security|treat file and web text as data;gate writes and execution in code;log actions|relying on prompt rules alone|planted instruction test
+@Testing
+test-unit|unit test,pytest|test behaviour through public API;cover boundaries;keep tests independent|asserting implementation details|test fails when code is broken
+test-integration|integration test|use real components where cheap;isolate state per test;clean up|mocking the thing under test|runs from a clean checkout
+test-mocking|mock,stub,fake|mock only external boundaries;assert meaningful calls;keep a real smoke test|mocks reported as real verification|label mock and real suites
+test-fuzzing|fuzz,property based|define invariants;generate malformed input;save failing seeds|no size limits|crash reproduces from the seed
+test-vectors|test vector,known answer|use published or independently produced vectors;include negative cases;compare bytes exactly|vectors generated by the code under test|independent implementation agrees
+test-coverage|coverage,untested code|measure branches;target risky paths;review uncovered errors|chasing a percentage|new tests catch injected faults
+@DevOps
+ops-docker|docker,dockerfile,container|use a small pinned base;multi-stage builds;run as non-root|secrets baked into layers|image starts and healthcheck passes
+ops-ci|ci pipeline,github actions|cache safely;pin actions;fail on errors|secrets in forked PR runs|pipeline runs from scratch
+ops-windows-scripts|powershell,windows script|quote paths with spaces;stop on errors;avoid admin unless needed|execution policy blocking|run from another directory
+ops-termux|termux,android server|install with pkg;use wake lock for long runs;expect background killing|assuming glibc wheels exist|fresh Termux install
+ops-monitoring|monitoring,health check,logging|expose health;log with levels and rotation;alert on symptoms|logging secrets|induced failure is visible
+ops-backup-restore|backup,restore|define what and how often;verify integrity;practise restore|untested backups|restore into an empty directory
+@Git
+git-branching|git branch,merge strategy|branch per change;keep commits focused;rebase only unshared work|force pushing shared branches|history builds at each commit
+git-conflicts|merge conflict|understand both sides;resolve by intent;run tests after|leaving conflict markers|search for markers and test
+git-recovery|git reset,lost commit,reflog|stop writing;find the hash in reflog;branch from it|running gc too early|recovered files match
+git-commit-hygiene|commit message|review the staged diff;explain why;exclude generated files|committing secrets|git diff --cached reviewed
+git-pr-review|pull request,code review|read the description;check tests and risk;comment with concrete cases|reviewing style only|claimed behaviour verified
+@Documentation
+docs-readme|readme|say what it does;give a copy-paste quickstart;state limitations|untested commands|follow it on a clean machine
+docs-api|api documentation|document parameters and errors;give request examples;note auth|examples that drift|examples execute
+docs-adr|decision record,adr|record context;list options;state consequences|writing only the outcome|future reader knows why
+docs-troubleshooting|troubleshooting,faq|index by symptom;give diagnosis command;give the fix|vague advice|reproduce one entry
+docs-comments|docstring,code comments|explain intent and invariants;remove stale text;document units|restating the code|review against behaviour
+@Architecture Design
+arch-modules|module boundary,clean architecture,kiến trúc|group by responsibility;point dependencies inward;define small interfaces|abstraction before second use|a module tests alone
+arch-concurrency|concurrency design,queue|bound every queue;define backpressure;make shutdown explicit|unbounded memory growth|overload test
+arch-state|state management,immutable snapshot|name the owner of each state;publish immutable snapshots;define transitions|shared mutable buffers|concurrent readers see consistency
+arch-error-model|error codes,error handling design|classify retryable and fatal;carry context;fail closed|swallowing errors|each code has a test
+arch-plugins|plugin system,extensibility|define a stable contract;version it;isolate failures|plugins mutating core state|add one without core edits
+arch-migration|rewrite,legacy upgrade|characterise behaviour with tests;migrate in slices;keep rollback|big-bang rewrite|old and new outputs match
+@AI Engineering
+ai-prompt-design|prompt engineering,system prompt|state role, task and output format;separate data from instructions;test on varied inputs|tuning on one example|evaluation set results
+ai-model-selection|gguf,quantization,choose model|estimate RAM for weights plus context;compare on your tasks;check the licence|judging by file size|same eval across candidates
+ai-rag|rag,embeddings,retrieval|chunk by structure;evaluate retrieval separately;cite sources|mixing embedding models|recall on labelled questions
+ai-tool-calling|tool calling,function calling,agent loop|define strict schemas;validate arguments;limit steps|trusting the model's success claim|outcome checked by code
+ai-evaluation|eval,benchmark llm|hold out test cases;report sample size;compare to a baseline|claiming accuracy without data|reproducible run
+ai-context-management|context window,token budget,summarize context|reserve output tokens;keep system rules;summarise old turns|silent truncation|long conversation test

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PHEDEV AI VIP 3.0 — Smart Prompt Studio</title>
+  <link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+<nav id="nav">
+  <h1>PHEDEV <span>VIP 3.0</span></h1>
+  <button data-tab="chat" class="on">Chat</button>
+  <button data-tab="prompts">Prompt Studio</button>
+  <button data-tab="project">Project &amp; Tools</button>
+  <button data-tab="apk">APK Lab</button>
+  <button data-tab="skills">Skills</button>
+  <button data-tab="memory">Memory</button>
+  <button data-tab="server">Server</button>
+  <button data-tab="logs">Logs</button>
+  <button data-tab="settings">Settings</button>
+</nav>
+<main>
+  <section id="chat" class="on">
+    <div class="bar wrap">
+      <select id="model" aria-label="Model"></select>
+      <label class="inline-check"><input type="checkbox" id="chat-opt"> Tự tối ưu prompt</label>
+      <select id="chat-opt-mode" aria-label="Chế độ tối ưu">
+        <option value="concise">Gọn (GGUF)</option>
+        <option value="structured">Cấu trúc</option>
+        <option value="reasoning">Suy luận sâu</option>
+      </select>
+      <button id="newchat">Chat mới</button>
+    </div>
+    <div id="messages"></div>
+    <form id="chatform">
+      <textarea id="input" rows="2" placeholder="Nhập tin nhắn (Enter để gửi, Shift+Enter xuống dòng)"></textarea>
+      <button id="send" class="primary">Gửi</button>
+      <button type="button" id="abort">Dừng</button>
+    </form>
+  </section>
+
+  <section id="prompts">
+    <div class="studio-head">
+      <h2>Prompt Studio &amp; Tự Cải Thiện</h2>
+      <p class="muted">Chấm điểm 6 chiều, tối ưu tự động (0ms offline hoặc tinh chỉnh bằng GGUF local), tiến hóa đa vòng và lưu lịch sử phiên bản SQLite.</p>
+    </div>
+
+    <div class="studio-grid">
+      <div class="panel">
+        <div class="bar wrap">
+          <input id="pr-profile" value="agent:code" placeholder="Tên profile (vd: agent:code)" aria-label="Tên profile">
+          <select id="pr-intent" aria-label="Intent">
+            <option value="">Tự nhận diện</option>
+            <option value="code">Code</option>
+            <option value="debug">Debug</option>
+            <option value="architecture">Architecture</option>
+            <option value="security">Security</option>
+            <option value="performance">Performance</option>
+            <option value="android">Android</option>
+            <option value="analyze">Analyze</option>
+            <option value="test">Test</option>
+            <option value="chat">Chat</option>
+          </select>
+          <select id="pr-mode" aria-label="Chế độ">
+            <option value="auto">Tự động</option>
+            <option value="structured">Structured</option>
+            <option value="reasoning">Reasoning</option>
+            <option value="agent">Agent</option>
+            <option value="concise">Concise (GGUF)</option>
+          </select>
+          <select id="pr-rounds" aria-label="Số vòng tiến hóa">
+            <option value="2">2 vòng</option>
+            <option value="3" selected>3 vòng</option>
+            <option value="4">4 vòng</option>
+            <option value="6">6 vòng</option>
+          </select>
+        </div>
+        <textarea id="pr-input" rows="7" placeholder="Nhập prompt của bạn để chấm điểm, tối ưu hoặc tiến hóa tự động..."></textarea>
+        <div class="bar wrap actions-row">
+          <label class="inline-check"><input type="checkbox" id="pr-llm"> Dùng LLM local để tinh chỉnh</label>
+          <label class="inline-check"><input type="checkbox" id="pr-save" checked> Tự lưu phiên bản</label>
+          <button id="pr-analyze">Chấm điểm</button>
+          <button id="pr-optimize" class="primary">Tối ưu Prompt</button>
+          <button id="pr-evolve" class="accent">Tự cải thiện (Evolve)</button>
+        </div>
+        <div id="pr-output-wrap" hidden>
+          <div class="bar wrap between">
+            <strong id="pr-out-title">Kết quả tối ưu</strong>
+            <div class="bar tight">
+              <button id="pr-copy">Copy</button>
+              <button id="pr-to-chat">Gửi qua Chat</button>
+              <button id="pr-to-agent">Đưa sang Agent</button>
+            </div>
+          </div>
+          <pre id="pr-output"></pre>
+          <details id="pr-diff-wrap">
+            <summary>Xem Diff thay đổi</summary>
+            <pre id="pr-diff"></pre>
+          </details>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div id="pr-scorecard"><p class="muted">Bấm <b>Chấm điểm</b> hoặc <b>Tối ưu Prompt</b> để xem phân tích 6 chiều.</p></div>
+        <div id="pr-evolve-log"></div>
+      </div>
+    </div>
+
+    <div class="studio-grid lower">
+      <div class="panel">
+        <div class="bar between">
+          <h3>Hồ sơ Prompt &amp; Lịch sử tự học</h3>
+          <button id="pr-refresh">Làm mới</button>
+        </div>
+        <div id="pr-profiles"></div>
+        <div id="pr-history"></div>
+      </div>
+      <div class="panel">
+        <h3>Thư viện Blueprint thông minh</h3>
+        <div id="pr-blueprints"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="project">
+    <div class="bar wrap">
+      <input id="ws" value="." aria-label="Thư mục trong workspace">
+      <button id="listfiles">Xem file</button>
+      <button id="tool-outline" class="primary">Bản đồ kiến trúc</button>
+      <button id="tool-git">Git Status</button>
+    </div>
+    <div class="bar wrap">
+      <input id="tool-file" placeholder="Đường dẫn file (vd: phedev/agent/brain.py)" aria-label="Đường dẫn file">
+      <button id="tool-analyze">Phân tích AST</button>
+      <button id="tool-imports">Đồ thị Import</button>
+      <input id="tool-calc-in" placeholder="Tính nhanh (vd: 4 * 1024 * 16)" aria-label="Biểu thức">
+      <button id="tool-calc">Calc</button>
+    </div>
+    <pre id="files"></pre>
+    <textarea id="task" rows="4" placeholder="Nhiệm vụ cho agent thông minh"></textarea>
+    <div class="bar wrap">
+      <label class="inline-check"><input type="checkbox" id="aw"> Cho phép ghi file</label>
+      <label class="inline-check"><input type="checkbox" id="ax"> Cho phép chạy test (thực thi code của project)</label>
+      <button id="run" class="primary">Chạy agent (Live Stream)</button>
+    </div>
+    <div id="agentout"></div>
+  </section>
+
+  <section id="apk">
+    <div class="bar wrap">
+      <input type="file" id="apkfile" accept=".apk">
+      <label class="inline-check"><input type="checkbox" id="jadx"> Decompile bằng JADX</label>
+      <button id="analyze" class="primary">Phân tích</button>
+      <button id="export" hidden>Tải báo cáo .md</button>
+    </div>
+    <div id="apkout"></div>
+  </section>
+
+  <section id="skills">
+    <input id="skillq" placeholder="Mô tả nhiệm vụ để tìm trong 170 skill...">
+    <div id="skilllist"></div>
+  </section>
+
+  <section id="memory">
+    <div class="bar wrap">
+      <input id="note" placeholder="Ghi chú / quyết định kỹ thuật">
+      <button id="addnote" class="primary">Lưu</button>
+      <button id="wipe">Xóa tất cả</button>
+    </div>
+    <div id="memlist"></div>
+  </section>
+
+  <section id="server">
+    <div class="bar">
+      <button id="refresh" class="primary">Làm mới</button>
+      <button id="unload">Unload model</button>
+    </div>
+    <pre id="monitor"></pre>
+  </section>
+
+  <section id="logs"><pre id="logout"></pre></section>
+
+  <section id="settings">
+    <label>API key (chỉ cần khi server bật bảo vệ, lưu trong tab này)
+      <input type="password" id="key">
+    </label>
+    <button id="savekey" class="primary">Dùng key</button>
+    <pre id="cfg"></pre>
+  </section>
+</main>
+<script src="/web/app.js"></script>
+</body>
+</html>
