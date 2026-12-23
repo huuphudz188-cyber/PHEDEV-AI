@@ -5,6 +5,8 @@ Máy chủ AI tự host chạy model GGUF qua `llama-server` của llama.cpp, c�
 > **⚠️ Lưu ý:** Dự án hiện tại chỉ là **bản demo mã nguồn mở** — chưa có hệ thống agents hay kiến trúc hiện đại, và hiện vẫn còn lỗi ở tính năng đọc file (`read file`).
 > có thể xài miễn phí , hãy giúp tôi cải tiến nó
 > chúc mọi người 1 ngày vui vẻ
+> chủ yếu là skill ngắn nhưng mong mọi người nâng cấp
+> nó rất là lỏ 
 
 ## Cài đặt
 **Windows (PowerShell, Python 3.11+)**
@@ -33,6 +35,7 @@ Dùng `--no-color` để tắt màu ANSI hoặc `--color` để bật.
 ## Lưu ý
 - **Trạng thái phát triển:** Đây mới chỉ là bản demo mã nguồn mở, chưa hoàn thiện hệ thống agents hay các hệ thống hiện đại.
 - **Lỗi hiện tại:** Tính năng đọc file (`read file`) đang gặp lỗi và chưa hoạt động ổn định.
+- nó khá là lỏ
 
 ## Cấu hình
 `phedev config KEY VALUE` hoặc biến môi trường `PHEDEV_<KEY>`. Khóa thường dùng: `llama_server`, `context`,
