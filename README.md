@@ -3,6 +3,8 @@
 Máy chủ AI tự host chạy model GGUF qua `llama-server` của llama.cpp, có bộ nhớ SQLite, phân tích APK tĩnh, Web UI và CLI. Trạng thái từng tính năng: [docs/STATUS.md](docs/STATUS.md).
 
 > **⚠️ Lưu ý:** Dự án hiện tại chỉ là **bản demo mã nguồn mở** — chưa có hệ thống agents hay kiến trúc hiện đại, và hiện vẫn còn lỗi ở tính năng đọc file (`read file`).
+> có thể xài miễn phí , hãy giúp tôi cải tiến nó
+> chúc mọi người 1 ngày vui vẻ
 
 ## Cài đặt
 **Windows (PowerShell, Python 3.11+)**
