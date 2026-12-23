@@ -1,11 +1,12 @@
 # PHEDEV AI VIP 3.0
 
-Máy chủ AI tự host chạy model GGUF qua `llama-server` của llama.cpp, có agent, 170 skill, bộ nhớ SQLite,
-phân tích APK tĩnh, Web UI và CLI. Trạng thái từng tính năng: [docs/STATUS.md](docs/STATUS.md).
+Máy chủ AI tự host chạy model GGUF qua `llama-server` của llama.cpp, có bộ nhớ SQLite, phân tích APK tĩnh, Web UI và CLI. Trạng thái từng tính năng: [docs/STATUS.md](docs/STATUS.md).
+
+> **⚠️ Lưu ý:** Dự án hiện tại chỉ là **bản demo mã nguồn mở** — chưa có hệ thống agents hay kiến trúc hiện đại, và hiện vẫn còn lỗi ở tính năng đọc file (`read file`).
 
 ## Cài đặt
 **Windows (PowerShell, Python 3.11+)**
-1. Tải bản Windows của llama.cpp tại https://github.com/ggml-org/llama.cpp/releases và giải nén.
+1. Tải bản Windows của llama.cpp tại https://github.com và giải nén.
 2. `powershell -ExecutionPolicy Bypass -File scripts\windows\install.ps1`
 3. `.\.venv\Scripts\phedev.exe config llama_server C:\llama\llama-server.exe`
 4. Chép file `.gguf` vào `models\<coding|general|reasoning|android|lightweight>\`
@@ -26,6 +27,10 @@ Trên Linux/Termux có thể gọi `.venv/bin/phedev`; trên Windows là `.\.ven
 `skills [mô tả] [--inspect NAME]`, `analyze app.apk -o report.md [--jadx]`,
 `project [THƯ_MỤC] [--task "..."] [--write] [--exec]`, `config [KEY VALUE]`, `doctor`.
 Dùng `--no-color` để tắt màu ANSI hoặc `--color` để bật.
+
+## Lưu ý
+- **Trạng thái phát triển:** Đây mới chỉ là bản demo mã nguồn mở, chưa hoàn thiện hệ thống agents hay các hệ thống hiện đại.
+- **Lỗi hiện tại:** Tính năng đọc file (`read file`) đang gặp lỗi và chưa hoạt động ổn định.
 
 ## Cấu hình
 `phedev config KEY VALUE` hoặc biến môi trường `PHEDEV_<KEY>`. Khóa thường dùng: `llama_server`, `context`,
